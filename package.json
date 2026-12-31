@@ -10,6 +10,8 @@
     "import": "node scripts/import.mjs"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.121.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",
@@ -23,6 +25,7 @@
     "typescript": "^5.9.3"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "prettier": "^3.10.3"
   },
   "type": "module"
