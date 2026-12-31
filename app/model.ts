@@ -1,0 +1,123 @@
+import { useState, useEffect } from "react";
+import { games, demo, type Draw } from "../lib/data";
+export type Archive = {
+  history: Record<number, Draw[]>;
+  error?: string;
+  checked?: string;
+};
+export type Pick = { game: number; numbers: number[]; positions?: number };
+type Note = { title: string; text: string; date: string; numbers: number[] };
+const empty = {
+  saved: [] as Pick[],
+  size: 100,
+  dark: false,
+  fav: [] as number[],
+  notes: [] as Note[],
+  tickets: [] as Pick[],
+  log: [] as string[],
+  alerts: false,
+};
+export function useModel(archive: Archive) {
+  const [book, write] = useState(empty),
+    [ready, start] = useState(false),
+    [error, warn] = useState(false);
+  const [page, setPage] = useState(0),
+    [game, change] = useState(0),
+    [position, setPos] = useState(3),
+    [period, setPeriod] = useState(2),
+    [focus, show] = useState<number | null>(null),
+    [ticket, setTicket] = useState<number[]>([]);
+  function patch(values: Partial<typeof empty>) {
+    write((old) => ({ ...old, ...values }));
+  }
+  useEffect(() => {
+    try {
+      patch(JSON.parse(localStorage.getItem("jugada-v1") || "{}"));
+    } catch {
+      warn(true);
+    }
+    start(true);
+  }, []);
+  useEffect(() => {
+    document.documentElement.style.fontSize = book.size + "%";
+    if (ready)
+      try {
+        localStorage.setItem("jugada-v1", JSON.stringify(book));
+      } catch {
+        warn(true);
+      }
+  }, [ready, book]);
+  const real = Object.keys(archive.history).length > 0;
+  function history(g: number) {
+    return real ? archive.history[g] || [] : demo.history(g);
+  }
+  const full = history(game),
+    rule = games[game],
+    positions = game >= 4 ? [1, 5, 10, 20][position] : rule.size;
+  const limited = (g: number) =>
+    history(g)
+      .slice(0, [5, 10, Infinity][period])
+      .map((d) => ({
+        ...d,
+        numbers: d.numbers.slice(
+          0,
+          g >= 4 ? (game >= 4 ? positions : 20) : games[g].size,
+        ),
+      }));
+  const rows = limited(game);
+  function go(p: number, g = game) {
+    if (g !== game) setTicket([]);
+    change(g);
+    setPage(p);
+    show(null);
+    window.scrollTo(0, 0);
+  }
+  function simulate(p: Pick) {
+    go(11, p.game);
+    setTicket(p.numbers);
+    if (p.positions && p.game >= 4) setPos([1, 5, 10, 20].indexOf(p.positions));
+  }
+  function favorite(n: number) {
+    patch({ fav: toggle(book.fav, n) });
+  }
+  return {
+    book,
+    patch,
+    error,
+    page,
+    game,
+    go,
+    position,
+    setPos,
+    period,
+    setPeriod,
+    focus,
+    show,
+    ticket,
+    setTicket,
+    real,
+    history,
+    full,
+    rule,
+    positions,
+    limited,
+    rows,
+    simulate,
+    favorite,
+    archive,
+  };
+}
+export type Model = ReturnType<typeof useModel>;
+export function toggle(list: number[], n: number) {
+  return list.includes(n) ? list.filter((v) => v !== n) : [...list, n];
+}
+export function coverage(rows: Draw[]) {
+  return rows.length
+    ? rows.at(-1)!.date +
+        " al " +
+        rows[0].date +
+        " · " +
+        rows.length +
+        " sorteos"
+    : "Sin cobertura";
+}

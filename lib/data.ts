@@ -21,7 +21,13 @@ export function sample(game: number, random = Math.random) {
     () => pool.splice(Math.floor(random() * pool.length), 1)[0],
   ).sort(game >= 4 ? () => 0 : (a, b) => a - b);
 }
-export type Draw = { date: string; id: number; numbers: number[] };
+export type Draw = {
+  url?: string;
+  updated?: string;
+  date: string;
+  id: number;
+  numbers: number[];
+};
 export interface ResultsSource {
   history(game: number): Draw[];
 }
