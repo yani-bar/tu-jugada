@@ -1,0 +1,387 @@
+@import "tailwindcss";
+.site {
+  --bg: #f8f8ef;
+  --panel: #fffef9;
+  --ink: #103e37;
+  --muted: #546963;
+  --line: #dce4da;
+  --soft: #e4f3e5;
+  --accent: #006552;
+  --lime: #c1f767;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: Arial, sans-serif;
+  padding-bottom: 7rem;
+}
+.dark {
+  --bg: #092823;
+  --panel: #123932;
+  --ink: #f5faeb;
+  --muted: #c0d3c9;
+  --line: #345950;
+  --soft: #245346;
+  --accent: #bbef89;
+  color-scheme: dark;
+}
+.wrap {
+  width: min(1160px, 92%);
+  margin: auto;
+}
+.row,
+button,
+nav,
+.date,
+.badge,
+.demo,
+h2,
+.balls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.row {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+button {
+  font-weight: 600;
+  justify-content: center;
+  cursor: pointer;
+  min-height: 44px;
+}
+button:hover {
+  opacity: 0.78;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+:focus-visible {
+  outline: 3px solid #de812a;
+  outline-offset: 2px;
+}
+header,
+nav {
+  background: var(--panel);
+}
+header {
+  border-bottom: 1px solid var(--line);
+  padding: 14px 0;
+  margin-bottom: 20px;
+}
+.brand {
+  font-size: 1.42rem;
+  letter-spacing: -0.06em;
+  font-weight: 800;
+}
+.round {
+  border-radius: 30px;
+  min-width: 44px;
+  padding: 0 0.6rem;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.round[aria-pressed="true"],
+.primary {
+  background: var(--lime);
+  color: #073d34;
+  border-color: #94c249;
+}
+nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  gap: 0;
+  padding: 8px 1% calc(8px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+}
+nav button {
+  flex: 1;
+  min-width: 0;
+  font-size: clamp(0.56rem, 2.52vw, 0.86rem);
+  flex-direction: column;
+  gap: 4px;
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+  padding: 6px 0;
+}
+nav button[aria-current] {
+  color: var(--accent);
+  background: var(--soft);
+}
+.hero {
+  background:
+    radial-gradient(ellipse at 78% 60%, #127460, transparent 55%), #06483f;
+  color: #fffef1;
+  border-radius: 24px;
+  position: relative;
+  overflow: hidden;
+  padding: 24px 20px;
+}
+.art {
+  position: absolute;
+  width: 163px;
+  right: -19px;
+  bottom: -4px;
+}
+.demo {
+  display: inline-flex;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--accent);
+  background: var(--soft);
+  padding: 5px 11px;
+  border-radius: 20px;
+}
+.hero .demo {
+  background: #ffffff12;
+  color: #e1fcb2;
+  border: 1px solid #dcffb438;
+}
+h1,
+h2,
+h3 {
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+}
+h1 {
+  font-size: 2rem;
+  margin: 1rem 0;
+}
+.hero h1 {
+  font-size: clamp(1.8rem, 8vw, 3.7rem);
+  margin-bottom: 0.7rem;
+}
+em {
+  color: var(--lime);
+  font-style: normal;
+}
+.hero p {
+  color: #edf6ee;
+  line-height: 1.5;
+  margin-bottom: 1.6rem;
+}
+.wide {
+  display: none;
+}
+.primary {
+  padding: 0.82rem 1.35rem;
+  border-radius: 14px;
+  gap: 12px;
+}
+.hero .primary {
+  max-width: 63%;
+  padding: 0.7rem;
+  line-height: 1.25;
+}
+.heading {
+  margin: 1.6rem 0 1rem;
+}
+h2 {
+  font-size: 1.32rem;
+  gap: 0.6rem;
+}
+h3 {
+  font-size: 1.35rem;
+}
+.link {
+  color: var(--accent);
+  font-size: 0.95rem;
+  gap: 4px;
+}
+article {
+  background: var(--panel);
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  box-shadow: 0 3px 6px #11342805;
+}
+.badge {
+  justify-content: center;
+  border-radius: 15px;
+  width: 50px;
+  height: 50px;
+  color: #075242;
+  background: #dff7b4;
+}
+.b1 {
+  background: #dcd9ff;
+  color: #5444a2;
+}
+.b2 {
+  background: #ffe3c8;
+  color: #ad4905;
+}
+.b3 {
+  background: #ceeeff;
+  color: #166280;
+}
+small,
+footer {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.balls {
+  flex-wrap: wrap;
+  margin: 1.4rem 0;
+  gap: clamp(5px, 1vw, 14px);
+}
+.balls span {
+  background: var(--soft);
+  border-radius: 50%;
+  font-weight: bold;
+  display: grid;
+  place-items: center;
+  width: clamp(2rem, 11vw, 3.35rem);
+  aspect-ratio: 1;
+  font-size: 1.18rem;
+}
+.borderTop {
+  border-top: 1px solid var(--line);
+  padding-top: 0.55rem;
+  margin-bottom: -0.5rem;
+}
+footer {
+  text-align: center;
+  margin: 2rem auto;
+}
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 1.5rem auto;
+}
+label {
+  flex: 1 1 250px;
+  font-weight: bold;
+  min-width: 0;
+}
+select {
+  display: block;
+  width: 100%;
+  padding: 0.8rem;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 12px;
+  margin-top: 5px;
+  font-weight: 400;
+}
+article p {
+  margin: 1rem 0;
+}
+.bar {
+  width: 100%;
+  gap: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.bar span {
+  flex: 1;
+  background: var(--soft);
+  border-radius: 12px;
+}
+.bar b {
+  display: block;
+  height: 20px;
+  background: var(--accent);
+  border-radius: 12px;
+}
+.bar[aria-pressed="true"] b {
+  background: #9edc43;
+  outline: 2px solid var(--ink);
+}
+@media (min-width: 560px) {
+  .date {
+    margin-left: auto;
+  }
+  .hero {
+    padding: 2.5rem 4%;
+  }
+  .hero .primary {
+    max-width: none;
+    padding: 0.9rem 1.5rem;
+  }
+  .art {
+    width: 40%;
+    right: 0;
+    bottom: 6%;
+  }
+  .hero p {
+    max-width: 61%;
+  }
+  .hero h1 {
+    font-size: clamp(2rem, 4.7vw, 3.7rem);
+  }
+  h2 {
+    font-size: 1.72rem;
+  }
+  article {
+    padding: 1.6rem;
+  }
+}
+@media (min-width: 900px) {
+  header {
+    padding: 19px 0;
+    margin-bottom: 32px;
+  }
+  .hero p {
+    font-size: 1.2rem;
+  }
+  .wide {
+    display: block;
+  }
+  .art {
+    right: 2%;
+    height: 100%;
+    top: 0;
+    width: 44%;
+  }
+  .heading {
+    margin: 2.1rem 0 1.15rem;
+  }
+  h3 {
+    font-size: 1.5rem;
+  }
+}
+@media (min-width: 68rem) {
+  nav {
+    position: static;
+    padding: 0;
+    border: none;
+    gap: 0.25rem;
+  }
+  nav button {
+    flex: auto;
+    flex-direction: row;
+    gap: 7px;
+    padding: 0 0.85rem;
+    font-size: 0.97rem;
+    white-space: nowrap;
+  }
+  .site {
+    padding-bottom: 1rem;
+  }
+}
+.short {
+  display: none;
+}
+@media (max-width: 67.99rem) {
+  nav button {
+    font-size: 0.73rem;
+  }
+  .full {
+    display: none;
+  }
+  .short {
+    display: block;
+  }
+}
+@media (max-width: 370px) {
+  .art {
+    width: 40%;
+  }
+}
