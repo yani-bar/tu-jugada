@@ -3,6 +3,15 @@ export const games = [
   { name: "Loto Plus", mode: "Tradicional", min: 0, max: 45, size: 6 },
   { name: "Brinco", mode: "Tradicional", min: 0, max: 39, size: 6 },
   { name: "Telekino", mode: "Sorteo principal", min: 1, max: 25, size: 15 },
+  ...["Provincia", "Ciudad"].flatMap((region) =>
+    ["Matutina", "Nocturna"].map((mode) => ({
+      name: "Quiniela " + region + " · " + mode,
+      mode: "Últimas dos cifras",
+      min: 0,
+      max: 99,
+      size: 20,
+    })),
+  ),
 ];
 export function sample(game: number, random = Math.random) {
   const { min, max, size } = games[game];
@@ -10,7 +19,7 @@ export function sample(game: number, random = Math.random) {
   return Array.from(
     { length: size },
     () => pool.splice(Math.floor(random() * pool.length), 1)[0],
-  ).sort((a, b) => a - b);
+  ).sort(game >= 4 ? () => 0 : (a, b) => a - b);
 }
 export type Draw = { date: string; id: number; numbers: number[] };
 export interface ResultsSource {
@@ -21,7 +30,7 @@ export const demo: ResultsSource = {
     let seed = 12987 + game;
     return Array.from({ length: 30 }, (_, i) => ({
       date: new Date(Date.UTC(2026, 4, 17 - 7 * i)).toISOString().slice(0, 10),
-      id: [3372, 3884, 1350, 2429][game] - i,
+      id: [3372, 3884, 1350, 2429, 5500, 5501, 8800, 8801][game] - i,
       numbers: sample(
         game,
         () => (seed = (seed * 16807) % 2147483647) / 2147483647,
@@ -32,6 +41,7 @@ export const demo: ResultsSource = {
 export function frequencies(draws: Draw[]) {
   const counts = new Map<number, number>();
   for (const draw of draws)
-    for (const n of draw.numbers) counts.set(n, (counts.get(n) || 0) + 1);
+    for (const n of new Set(draw.numbers))
+      counts.set(n, (counts.get(n) || 0) + 1);
   return [...counts].sort(([a, x], [b, y]) => y - x || a - b);
 }

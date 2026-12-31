@@ -44,8 +44,8 @@ function dateText(date: string) {
 function Balls({ numbers }: { numbers: number[] }) {
   return (
     <div className="balls">
-      {numbers.map((n) => (
-        <span key={n}>{pad(n)}</span>
+      {numbers.map((n,i) => (
+        <span key={i}>{pad(n)}</span>
       ))}
     </div>
   );
@@ -104,7 +104,7 @@ export default function Home() {
   );
   function card(g: number, i = 0) {
     const draw = demo.history(g)[i],
-      Icon = [Clover, Star, Zap, Ticket][g];
+      Icon = [Clover, Star, Zap, Ticket][g] ?? Ticket;
     return (
       <article key={g}>
         <div className="flex items-center gap-3 flex-wrap">
