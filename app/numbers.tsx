@@ -1,10 +1,17 @@
 import { useState, useRef, useEffect } from "react";
 import { range, summary, mirror, pad } from "../lib/engine";
-import { words, groups, norm, related, discover } from "../lib/words";
+import {
+  words as fallback,
+  groups,
+  norm,
+  related,
+  discover,
+} from "../lib/words";
 import { Balls, Select, Meter } from "./ui";
 import { coverage, type Model } from "./model";
 import { quiniela, games } from "../lib/data";
-export function Dictionary({ show }: Model) {
+export function Dictionary({ show, archive }: Model) {
+  const words = archive.meanings ?? fallback;
   const [query, search] = useState(""),
     [category, filter] = useState(0);
   const labels = ["Todos", ...Object.keys(groups), "Otros"];
@@ -87,6 +94,7 @@ export function Discover() {
   );
 }
 export function Profile(m: Model) {
+  const words = m.archive.meanings ?? fallback;
   const ref = useRef<HTMLDialogElement>(null);
   const n = m.focus!,
     g = n >= m.rule.min && n <= m.rule.max ? m.game : 4;

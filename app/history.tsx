@@ -195,6 +195,14 @@ export function Sources(m: Model) {
     <article>
       <h2>Estado de las fuentes</h2>
       <p>
+        Supabase · {m.archive.connection} ·{" "}
+        {m.real
+          ? m.archive.local
+            ? "Archivo local"
+            : "Sorteos de la base"
+          : "Resultados de demostración"}
+      </p>
+      <p>
         Las consultas automáticas están desactivadas por defecto. La
         verificación de cada extracto corresponde al responsable de la
         importación.

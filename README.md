@@ -74,10 +74,39 @@ Para programar actualizaciones en un servidor con almacenamiento persistente, co
 
 Crear storage antes de habilitar cron. Los errores se registran en stderr y el panel indica el último fallo. La tarea no está activada.
 
-## Estructura y despliegue futuro
+## Estructura y despliegue
 
-- app/page.tsx lee el archivo en el servidor. app/dashboard.tsx contiene el inicio. app/client.tsx y app/model.ts coordinan navegación y estado. app/numbers.tsx, lab.tsx e history.tsx contienen las herramientas.
+- app/page.tsx consulta Supabase en el servidor y admite el archivo local como respaldo. app/dashboard.tsx contiene el inicio. app/client.tsx y app/model.ts coordinan navegación y estado. app/numbers.tsx, lab.tsx e history.tsx contienen las herramientas.
 - lib/data.ts contiene reglas y demostración. lib/engine.ts calcula estadísticas y simulaciones. lib/words.ts contiene el diccionario. lib/sources.ts y scripts/import.mjs definen orígenes e importación.
 - tests ejecuta pruebas unitarias con node:test. public incluye icono y manifiesto PWA. Falta el modo sin conexión.
-- Para Vercel, importar la rama main de GitHub con el preset Next.js y Node 24. La demo funciona sin variables. Para conservar importaciones en Vercel reemplazar el archivo local por almacenamiento persistente antes de programar tareas.
-- supabase/schema.sql es una propuesta sin aplicar para PostgreSQL de Supabase. Incluye lectura pública de resultados y acceso por propietario a cada cuaderno con RLS. Implementar la lectura desde el servidor y la sincronización opcional con consentimiento, autenticación y control de revisión antes de activarla. Mantener las claves administrativas exclusivamente en el servidor. No subir archivos .env ni datos personales.
+- Para Vercel, importar la rama main de GitHub con el preset Next.js y Node 24. La demo funciona sin variables. Para conservar resultados en Vercel, cargarlos en Supabase desde un proceso administrativo.
+
+## Supabase y Vercel
+
+La app usa `@supabase/supabase-js` para consultas públicas desde el servidor sin sesión. El cliente para navegador de `@supabase/ssr` queda disponible en `lib/supabase/browser.ts` para las futuras sesiones. Las consultas públicas no requieren registro.
+
+### Aplicar la migración
+
+1. Abrí el proyecto correcto en Supabase y entrá en **SQL Editor → New query**. Si ya hay tablas propias con los mismos nombres, revisá las diferencias y hacé una copia de seguridad antes de continuar.
+2. Copiá **todo** [202612010001_tu_jugada.sql](supabase/migrations/202612010001_tu_jugada.sql), desde el inicio hasta `commit;`. Pegalo y pulsá **Run** una sola vez con el rol de administración del proyecto. Usa una transacción. El archivo anterior `supabase/schema.sql` es histórico, no lo ejecutes. Si ya aplicaste aquella propuesta, la migración conserva draws y notebooks.
+3. En otra consulta verificá el resultado.
+
+```sql
+select
+  (select count(*) from public.modalities) as modalidades,
+  (select count(*) from public.meanings) as significados,
+  (select count(*) from public.draws) as sorteos;
+```
+
+Esperá 9 modalidades, 100 significados y 0 sorteos en una instalación nueva. No se insertan resultados ficticios. La API de datos de Supabase debe estar habilitada y exponer el esquema public.
+
+4. En **Vercel → Project → Settings → Environment Variables** verificá que `NEXT_PUBLIC_SUPABASE_URL` sea la URL de ese proyecto y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` su clave publicable (prefijo `sb_publishable_`), ambas habilitadas en Production. Si cambiaron, volvé a desplegar desde **Deployments → Redeploy**. Para trabajar en local copiá `.env.example` a `.env.local`, completá esos dos valores y reiniciá Next.js. Nunca uses contraseñas, claves secretas ni service_role en variables públicas.
+5. Abrí [el estado del despliegue](https://tujugada-weld.vercel.app/api/estado). También podés ejecutar `curl -i http://localhost:3000/api/estado` en local. El endpoint consulta las tablas con acceso público en cada solicitud. HTTP 200 con `supabase` igual a `Conectada`, 100 significados y el recuento de sorteos confirma la lectura desde la app. Cero sorteos indica una base accesible sin resultados verificados. HTTP 503 indica variables ausentes o consulta fallida. Revisá la URL, clave, despliegue, migración, acceso a la API de datos, políticas y validez de las filas. Un 404 puede indicar que todavía está desplegada la versión anterior. La pantalla Fuentes muestra el estado de la última carga de página.
+
+### Alcance de esta etapa
+
+- Se consultan las modalidades para comprobar las reglas, el catálogo para diccionario y fichas, y los sorteos verificados para resultados, estadísticas, calendarios y simulaciones. Se lee el histórico completo por páginas. Antes de incorporar un volumen grande, conviene pasar los cálculos y filtros al servidor.
+- La prioridad es Supabase, luego el archivo local y por último la demo identificada. No se rellenan modalidades vacías con datos ficticios cuando hay resultados importados. No hay conexión automática a los portales oficiales.
+- Cada fila de draws incluye el ID de modalidad en game, draw_id, draw_date, numbers ordenados según la extracción, extract_url del origen permitido y verified_at. Solo un proceso administrativo confiable debe insertar resultados ya cotejados. number_history deriva las posiciones del arreglo sin duplicar datos. Las estadísticas y el pálpito se siguen calculando en la app. Las tablas number_stats y daily_picks están preparadas para persistencia posterior.
+- RLS permite lectura pública de catálogos, resultados y estadísticas. Las importaciones son administrativas. auth.users gestiona identidades y las tablas personales comprueban auth.uid(). La interfaz todavía guarda las preferencias, alertas, listas, combinaciones y boletas en el navegador. Faltan autenticación opcional, sincronización con consentimiento e importación administrativa automatizada.
+- `npm test` prueba la migración en PostgreSQL embebido con roles de prueba, sin tocar el proyecto remoto. Para verificar producción usá el paso 5.
