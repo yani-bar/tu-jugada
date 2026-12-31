@@ -6,7 +6,8 @@
     "dev": "next dev --webpack",
     "build": "next build --webpack",
     "start": "next start",
-    "test": "node --test tests/*.mjs"
+    "test": "node --test tests/*.mjs",
+    "import": "node scripts/import.mjs"
   },
   "dependencies": {
     "@tailwindcss/postcss": "^4.3.5",
