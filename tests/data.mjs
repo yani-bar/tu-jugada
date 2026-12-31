@@ -30,3 +30,29 @@ test("frecuencias con empates y cero", () => {
     [1, 1],
   ]);
 });
+
+import { argentinaDay, daily, carton, quiniela } from "../lib/data.ts";
+test("pálpito estable hasta medianoche argentina", () => {
+  const a = argentinaDay(new Date("2026-04-11T03:00:00Z"));
+  const b = argentinaDay(new Date("2026-04-12T02:59:59Z"));
+  const c = argentinaDay(new Date("2026-04-12T03:00:00Z"));
+  assert.equal(a, b);
+  assert.equal(c, "2026-04-12");
+  games.forEach(({ min, max, size }, g) => {
+    const p = daily(a, g);
+    assert.deepEqual(p, daily(b, g));
+    assert.notDeepEqual(p, daily(c, g));
+    assert.equal(new Set(p).size, quiniela(g) ? 3 : size);
+    assert.ok(p.every((n) => n >= min && n <= max));
+  });
+});
+test("Telekino y Rekino tienen un solo cartón y extracciones distintas", () => {
+  for (const g of [3, 8]) {
+    assert.ok(carton(g) && !quiniela(g));
+    assert.equal(games[g].size, 15);
+    assert.equal(games[g].min, 1);
+    assert.equal(games[g].max, 25);
+  }
+  assert.deepEqual(daily("2026-01-07", 3), daily("2026-01-07", 8));
+  assert.notDeepEqual(demo.history(3), demo.history(8));
+});

@@ -46,10 +46,10 @@ test("espejo con cero y patrones", () => {
   assert.equal(mirror(3), 30);
   assert.deepEqual(patterns([3, 30, 33, 34]), [true, true, true, true]);
 });
-import {words,discover} from '../lib/words.ts'
-test('100 fichas y suma recreativa reproducible',()=>{
- assert.equal(words.length,100)
- assert.equal(words[6],'Perro')
- assert.equal(discover('Ána 12'),19)
- assert.equal(discover('ZZZZ'),4)
-})
+import { words, discover } from "../lib/words.ts";
+test("100 fichas y suma recreativa reproducible", () => {
+  assert.equal(words.length, 100);
+  assert.equal(words[6], "Perro");
+  assert.equal(discover("Ána 12"), 19);
+  assert.equal(discover("ZZZZ"), 4);
+});

@@ -1,0 +1,479 @@
+.site {
+  --bg: #f6f7ee;
+  --panel: #fffffc;
+}
+.site.dark {
+  --bg: #092823;
+  --panel: #123932;
+}
+header {
+  margin-bottom: 1.15rem;
+}
+.pickgame,
+.gameTabs,
+.compact,
+.shortcuts button,
+.today,
+.snapshot,
+.rankings h3,
+.fact {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.pickgame {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-bottom: 1.2rem;
+}
+.gameTabs {
+  flex-wrap: wrap;
+}
+.gameTabs button,
+.save {
+  border-radius: 30px;
+  padding: 0.6rem 1.4rem;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.gameTabs button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--panel);
+  border-color: transparent;
+}
+.compact {
+  flex: none;
+  font-weight: 600;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+.compact select {
+  width: auto;
+  max-width: 100%;
+  margin: 0;
+  padding: 0.55rem 0.7rem;
+  min-height: 46px;
+  font-weight: 600;
+  border-color: var(--line);
+  border-radius: 14px;
+}
+.mobilePicker {
+  display: none;
+}
+.daily {
+  padding: 2.1rem 4%;
+  background:
+    radial-gradient(circle at 79% 84%, #13745e, transparent 47%), #05483e;
+}
+.today {
+  color: #e3fbce;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+.daily h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+  margin: 0.7rem 0 1.1rem;
+  letter-spacing: -0.05em;
+}
+.daily em {
+  font-style: normal;
+}
+.inside {
+  position: relative;
+  max-width: 62%;
+}
+.daily .balls {
+  margin: 0.5rem 0 1rem;
+}
+.daily .balls button {
+  color: #093f34;
+  background: radial-gradient(circle at 35% 20%, white, #fffce9 62%, #e5eacf);
+  box-shadow:
+    0 4px 0 #c9d4ae,
+    0 7px 9px #001f2440;
+  width: clamp(2.75rem, 5vw, 4.2rem);
+  font-size: clamp(1.25rem, 2.2vw, 1.85rem);
+  letter-spacing: -0.04em;
+}
+.daily p {
+  font-size: 1rem;
+  margin-bottom: 1.1rem;
+  max-width: none;
+}
+.daily .row {
+  justify-content: start;
+  gap: 1rem;
+}
+.daily .primary,
+.daily .save {
+  min-height: 50px;
+  border-radius: 15px;
+  padding: 0.7rem 1.25rem;
+  max-width: none;
+}
+.daily .save {
+  background: #ffffff0a;
+  border-color: #ffffff77;
+}
+.save[aria-pressed="true"] {
+  color: var(--lime);
+}
+.garden {
+  position: absolute;
+  right: 1%;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40%;
+  max-height: 100%;
+  pointer-events: none;
+}
+.shortcuts,
+.rankings {
+  display: grid;
+  gap: 1rem;
+  margin: 1.2rem 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.shortcuts button,
+.fact {
+  border-radius: 20px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 1rem;
+  text-align: left;
+  justify-content: start;
+  font-size: 1.1rem;
+  letter-spacing: -0.02em;
+}
+.shortcuts span {
+  background: #e1f5b9;
+  color: #225525;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  flex: none;
+}
+.shortcuts button:nth-child(2) span {
+  background: #ffe5c7;
+  color: #993f13;
+}
+.shortcuts button:last-child span {
+  background: #e7e1ff;
+  color: #574394;
+}
+.shortcuts svg,
+.fact svg {
+  flex: none;
+}
+.arrow {
+  margin-left: auto;
+}
+.snapshot {
+  color: var(--muted);
+  flex-wrap: wrap;
+}
+.rankings {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-bottom: 0.6rem;
+}
+.rankings article {
+  margin: 0;
+}
+.rankings p {
+  margin: 0.5rem 0;
+  color: var(--muted);
+}
+.ranking {
+  display: flex;
+  width: 100%;
+  gap: 1rem;
+  margin-top: 0.65rem;
+}
+.ranking b {
+  background: var(--soft);
+  color: var(--accent);
+  border-radius: 50%;
+  width: 46px;
+  line-height: 46px;
+  font-size: 1.2rem;
+}
+.ranking span {
+  flex: 1;
+  background: var(--line);
+  border-radius: 20px;
+}
+.ranking i {
+  display: block;
+  height: 16px;
+  background: #218766;
+  border-radius: 20px;
+}
+.ranking strong {
+  min-width: 2ch;
+  font-size: 1.1rem;
+}
+.rankings article + article i {
+  background: #e9904a;
+}
+.rankings article + article b {
+  background: #ffead8;
+  color: #873612;
+}
+.fact {
+  width: 100%;
+  background: var(--soft);
+  margin: 1.5rem 0;
+  font-weight: 400;
+}
+.fact strong {
+  display: block;
+}
+.fact span {
+  flex: 1;
+}
+.balls button:hover,
+.ranking:hover b {
+  transform: translateY(-2px);
+}
+.month {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+  gap: 4px;
+  max-width: 30rem;
+  margin: 1rem auto;
+}
+.month button {
+  background: var(--soft);
+  border-radius: 10px;
+}
+.month button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--panel);
+}
+.month button:disabled {
+  background: transparent;
+  opacity: 0.6;
+}
+main {
+  scroll-padding-bottom: 8rem;
+}
+button,
+select,
+input {
+  scroll-margin-block: 1rem 7rem;
+}
+@media (max-width: 900px) {
+  .shortcuts button {
+    flex-direction: column;
+    font-size: 1rem;
+    text-align: center;
+    padding: 0.75rem 0.4rem;
+  }
+  .shortcuts .arrow {
+    display: none;
+  }
+  .daily .row {
+    gap: 0.6rem;
+  }
+  .daily .primary,
+  .daily .save {
+    padding: 0.65rem 0.85rem;
+  }
+}
+@media (max-width: 740px) {
+  .gameTabs {
+    display: none;
+  }
+  .mobilePicker {
+    display: flex;
+  }
+  .pickgame .compact {
+    flex: 1;
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+  .pickgame .compact select {
+    flex: 1;
+    min-width: 0;
+  }
+  .pickgame .jurisdiction {
+    flex-basis: 100%;
+  }
+  .daily {
+    padding: 1.3rem 5%;
+  }
+  .inside {
+    max-width: none;
+  }
+  .garden {
+    width: 24%;
+    right: -2%;
+    top: -3%;
+    transform: none;
+  }
+  .daily h1 {
+    font-size: clamp(1.58rem, 6.8vw, 2.3rem);
+    max-width: 85%;
+  }
+  .today {
+    font-size: 0.88rem;
+  }
+  .daily .balls {
+    gap: 1.6%;
+  }
+  .daily .balls button {
+    width: 15.3%;
+    max-width: 3.75rem;
+    margin-bottom: 6px;
+  }
+  .daily .primary,
+  .daily .save {
+    flex: 1;
+    padding: 0.65rem 0.4rem;
+    gap: 0.35rem;
+  }
+  .daily button svg {
+    flex: none;
+  }
+  .rankings {
+    grid-template-columns: 1fr;
+  }
+  .shortcuts {
+    gap: 0.4rem;
+  }
+  .shortcuts button {
+    font-size: 0.93rem;
+    overflow-wrap: anywhere;
+    line-height: 1.2;
+  }
+  .compact {
+    flex: 1 0 100%;
+  }
+  .compact select {
+    flex: 1;
+  }
+  .heading {
+    margin-top: 1.5rem;
+  }
+  .heat button {
+    min-height: 64px;
+  }
+  .balls button {
+    font-size: 1.15rem;
+  }
+  .site {
+    padding-bottom: 9rem;
+  }
+}
+@media (max-width: 370px) {
+  .daily .balls button {
+    font-size: 1.05rem;
+  }
+  .shortcuts {
+    grid-template-columns: 1fr;
+  }
+  .shortcuts button {
+    flex-direction: row;
+    padding: 0.5rem 1rem;
+    font-size: 1rem;
+  }
+  .shortcuts .arrow {
+    display: block;
+  }
+}
+.filters > div {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+.today {
+  text-transform: none;
+}
+@media (max-width: 740px) {
+  .pickgame .jurisdiction {
+    display: none;
+  }
+  .garden {
+    top: 0;
+    right: 0;
+    width: 21%;
+  }
+}
+@media (max-width: 480px) {
+  .daily .row {
+    gap: 0.5rem;
+  }
+  .daily .primary {
+    flex: 1.25;
+  }
+  .daily button {
+    overflow-wrap: normal;
+  }
+  .shortcuts button {
+    hyphens: auto;
+  }
+  .heat button strong {
+    font-size: 1.1rem;
+  }
+}
+@media (min-width: 741px) and (max-width: 1080px) {
+  .inside {
+    max-width: 66%;
+  }
+  .garden {
+    width: 35%;
+  }
+}
+.kino .balls {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.55rem;
+  max-width: 21rem;
+}
+.kino .balls button {
+  width: 100%;
+  max-width: 3.75rem;
+  font-size: 1.22rem;
+  margin: 0;
+}
+.tiny {
+  display: none;
+}
+@media (max-width: 740px) {
+  .kino .balls {
+    gap: 8px 5px;
+  }
+  .today {
+    max-width: 81%;
+    font-size: 0.82rem;
+  }
+  .today svg {
+    flex: none;
+  }
+}
+@media (max-width: 480px) {
+  nav .short {
+    display: none;
+  }
+  nav .tiny {
+    display: block;
+  }
+  nav button {
+    font-size: min(0.82rem, 3.9vw);
+  }
+  .brand {
+    font-size: min(1.42rem, 6.6vw);
+  }
+  .brand img {
+    width: 36px;
+  }
+  header .round {
+    width: 44px;
+    padding: 0;
+  }
+  .kino .balls button {
+    font-size: min(1.25rem, 6vw);
+  }
+}

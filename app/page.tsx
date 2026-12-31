@@ -1,3 +1,4 @@
+import { argentinaDay } from "../lib/data";
 import { readFile } from "node:fs/promises";
 import Home from "./client";
 export const dynamic = "force-dynamic";
@@ -8,5 +9,5 @@ export default async function Page() {
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
   }
-  return <Home archive={archive} />;
+  return <Home initialDay={argentinaDay()} archive={archive} />;
 }

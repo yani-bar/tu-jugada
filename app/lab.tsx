@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { games } from "../lib/data";
+import { quiniela, carton, games, sample } from "../lib/data";
 import { range, generate, pad, duel, hits } from "../lib/engine";
 import { toggle, type Model, type Pick } from "./model";
 import { Balls, Select, Meter } from "./ui";
@@ -55,7 +55,7 @@ function Combo({ m, numbers }: { m: Model; numbers: number[] }) {
 }
 export function Lab(m: Model) {
   const { min, max, size } = m.rule;
-  const [k, length] = useState(m.game >= 4 ? 1 : size),
+  const [k, length] = useState(quiniela(m.game) ? 1 : size),
     [inc, include] = useState<number[]>([]),
     [exc, exclude] = useState<number[]>([]),
     [mode, setMode] = useState(0);
@@ -73,12 +73,22 @@ export function Lab(m: Model) {
   }
   return (
     <article>
-      <h2>Laboratorio de combinaciones</h2>
+      <h2>
+        {carton(m.game)
+          ? "Cartones de práctica"
+          : "Laboratorio de combinaciones"}
+      </h2>
+      {carton(m.game) && (
+        <p>
+          Los cartones reales ya traen sus números. Acá solo explorás
+          combinaciones.
+        </p>
+      )}
       <p>
         Incluí {k} para armar una combinación manual o dejá lugares libres para
         el azar. Los filtros solo limitan la selección, sin ventaja predictiva.
       </p>
-      {m.game >= 4 && (
+      {quiniela(m.game) && (
         <Select
           label="Cantidad de terminaciones a explorar"
           options={range(1, 20)}
@@ -279,10 +289,9 @@ export function Simulator(m: Model) {
   const { ticket, setTicket, book, patch, game, rule, positions, full } = m;
   const [day, set] = useState(0),
     [result, report] = useState("");
-  const valid =
-    game >= 4
-      ? ticket.length > 0 && ticket.length <= 20
-      : ticket.length === rule.size;
+  const valid = quiniela(game)
+    ? ticket.length > 0 && ticket.length <= 20
+    : ticket.length === rule.size;
   const item = { game, numbers: ticket, positions };
   const duplicate = book.tickets.some(
     (t) => JSON.stringify(t) === JSON.stringify(item),
@@ -290,25 +299,42 @@ export function Simulator(m: Model) {
   function run() {
     const draw = full[day],
       match = hits(ticket, draw.numbers.slice(0, positions));
+    const sibling = game === 3 ? 8 : 3;
+    const paired = carton(game)
+      ? m.history(sibling).find((d) => d.date === draw.date && d.id === draw.id)
+      : null;
     const line = [
       m.real ? "Histórico" : "Demo",
       rule.name,
       draw.date,
       ticket.map(pad).join(" "),
-      positions + " posiciones",
+      quiniela(game) ? positions + " posiciones" : "",
       match.length + " aciertos " + match.map(pad).join(" "),
-    ].join(" · ");
+      carton(game)
+        ? games[sibling].name +
+          " · " +
+          (paired
+            ? hits(ticket, paired.numbers).length + " aciertos"
+            : "sin extracto coincidente")
+        : "",
+    ]
+      .filter(Boolean)
+      .join(" · ");
     patch({ log: [line, ...book.log] });
     report(line);
   }
   return (
     <article>
-      <h2>Boleta virtual · {rule.mode}</h2>
+      <h2>
+        {carton(game) ? "Cartón virtual" : "Boleta virtual"} · {rule.name}
+      </h2>
       <p>
-        Sin dinero real. No hay costos ni premios oficiales verificados.{" "}
-        {game >= 4
+        Sin dinero real.{" "}
+        {quiniela(game)
           ? "Elegí de 1 a 20 terminaciones para comparar."
-          : "Elegí " + rule.size + " números."}
+          : carton(game)
+            ? "El cartón real viene impreso. Generá uno de práctica o copiá sus 15 números del 01 al 25. Comparamos el mismo cartón con Telekino y Rekino."
+            : "Elegí " + rule.size + " números."}
       </p>
       <Select
         label="Sorteo"
@@ -318,13 +344,21 @@ export function Simulator(m: Model) {
       />
       <div className="actions">
         {book.saved
-          .filter((p) => p.game === game)
+          .filter((p) => p.game === game || (carton(game) && carton(p.game)))
           .map((p, i) => (
             <button key={i} onClick={() => setTicket(p.numbers)}>
               Usar {p.numbers.map(pad).join(" ")}
             </button>
           ))}
       </div>
+      {carton(game) && (
+        <div className="row my-4">
+          <button className="primary" onClick={() => setTicket(sample(game))}>
+            Generar cartón
+          </button>
+          <strong>{ticket.length} de 15</strong>
+        </div>
+      )}
       <Grid m={m} selected={ticket} set={setTicket} max={rule.size} />
       <Balls numbers={ticket} />
       <div className="actions">
@@ -364,7 +398,7 @@ export function Notebook(m: Model) {
       <section key={i}>
         <h3>
           {games[p.game].name}{" "}
-          {p.game >= 4 && p.positions ? "· primeras " + p.positions : ""}
+          {quiniela(p.game) && p.positions ? "· primeras " + p.positions : ""}
         </h3>
         <Balls numbers={p.numbers} />
         <div className="actions">

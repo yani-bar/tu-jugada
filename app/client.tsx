@@ -9,7 +9,6 @@ import {
   Settings,
   Moon,
   Sun,
-  ArrowRight,
   CalendarDays,
   Clover,
   Star,
@@ -17,10 +16,9 @@ import {
   Ticket,
   Info,
   ChevronRight,
-  History,
 } from "lucide-react";
-import { games, frequencies } from "../lib/data";
-import Art from "./art";
+import { quiniela, games, frequencies } from "../lib/data";
+import { Dashboard } from "./dashboard";
 
 import { useModel, coverage, type Archive } from "./model";
 import { Open, Balls, Select } from "./ui";
@@ -70,7 +68,13 @@ const tools = [
   Ticket,
   Database,
 ];
-export default function Home({ archive }: { archive: Archive }) {
+export default function Home({
+  archive,
+  initialDay,
+}: {
+  archive: Archive;
+  initialDay: string;
+}) {
   const m = useModel(archive);
   const {
     book: { dark, size },
@@ -120,7 +124,13 @@ export default function Home({ archive }: { archive: Archive }) {
         <div className="row borderTop">
           <small>Sorteo N.º {draw.id}</small>
           {page === 0 ? (
-            <button className="link" onClick={() => go(1, g)}>
+            <button
+              className="link"
+              onClick={() => {
+                select("");
+                go(1, g);
+              }}
+            >
               Ver resultados <ChevronRight size={18} />
             </button>
           ) : (
@@ -149,10 +159,16 @@ export default function Home({ archive }: { archive: Archive }) {
                     key={title}
                     aria-label={title}
                     aria-current={page === i ? "page" : undefined}
-                    onClick={() => go(i)}
+                    onClick={() => {
+                      select("");
+                      go(i);
+                    }}
                   >
                     <Icon size={20} />
                     <span className="full">{title}</span>
+                    <span className="tiny">
+                      {["Inicio", "Datos", "Radar", "Crear", "Listas"][i]}
+                    </span>
                     <span className="short">
                       {
                         [
@@ -189,52 +205,43 @@ export default function Home({ archive }: { archive: Archive }) {
         <main className="wrap">
           {page === 0 ? (
             <>
-              <section className="hero">
-                <Art />
-                <div className="relative">
-                  <div className="demo">
-                    <Info size={16} /> {label}
-                  </div>
-                  <h1>
-                    Tu jugada, <em>al día.</em>
-                  </h1>
-                  <p>
-                    Consultá resultados históricos y explorá estadísticas
-                    <br className="wide" /> de las loterías argentinas.
-                  </p>
-                  <button className="primary" onClick={() => go(1)}>
-                    Consultar resultados <ArrowRight size={21} />
-                  </button>
-                </div>
-              </section>
+              <Dashboard
+                m={m}
+                initialDay={initialDay}
+                latest={full.length ? card(game) : null}
+              />
               <div className="row heading">
                 <h2>Explorá Tu Jugada</h2>
               </div>
               <div className="tiles tools">
-                {tools.map((Icon, i) => (
-                  <button key={i} onClick={() => go(i + 6, i === 0 ? 4 : game)}>
-                    <Icon />
-                    {pages[i + 6]}
-                  </button>
-                ))}
-              </div>
-              <div className="row heading">
-                <h2>
-                  <History />
-                  Últimos sorteos
-                </h2>
-                <button className="link" onClick={() => go(1)}>
-                  Ver todos <ArrowRight size={18} />
-                </button>
-              </div>
-              <div className="grid gap-5 md:grid-cols-2">
-                {games.map((_, i) => (history(i).length ? card(i) : null))}
+                {tools.map((Icon, i) =>
+                  i === 5 ? null : (
+                    <button
+                      key={i}
+                      onClick={() => go(i + 6, i === 0 ? 4 : game)}
+                    >
+                      <Icon />
+                      {pages[i + 6]}
+                    </button>
+                  ),
+                )}
               </div>
             </>
           ) : (
             <>
-              <div className="demo">
-                <Info size={16} /> {label}
+              <div className="row">
+                <button
+                  className="link"
+                  onClick={() => {
+                    select("");
+                    go(0);
+                  }}
+                >
+                  ← Inicio
+                </button>
+                <div className="demo">
+                  <Info size={16} /> {label}
+                </div>
               </div>
 
               <h1>{page === 2 ? "Radar estadístico" : pages[page]}</h1>
@@ -265,7 +272,7 @@ export default function Home({ archive }: { archive: Archive }) {
                       onChange={m.setPeriod}
                     />
                   )}
-                  {game >= 4 && [2, 9, 10, 11].includes(page) && (
+                  {quiniela(game) && [2, 9, 10, 11].includes(page) && (
                     <Select
                       label="Posiciones"
                       options={[
@@ -321,7 +328,10 @@ export default function Home({ archive }: { archive: Archive }) {
                         className="bar"
                         key={n}
                         aria-pressed={selected[0] === n}
-                        onClick={() => inspect(n)}
+                        onClick={() => {
+                          inspect(n);
+                          m.show(n);
+                        }}
                       >
                         {pad(n)}
                         <span>
@@ -372,7 +382,7 @@ export default function Home({ archive }: { archive: Archive }) {
               No se pudieron guardar tus preferencias en este navegador.
             </p>
           )}
-          <footer>Tu Jugada · v0.2 · {label}. No se realizan apuestas.</footer>
+          <footer>Tu Jugada · v0.3 · {label}. No se realizan apuestas.</footer>
         </main>
       </div>
     </Open.Provider>

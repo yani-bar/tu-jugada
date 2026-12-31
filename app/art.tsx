@@ -1,93 +1,73 @@
 export default function Art() {
   return (
-    <svg className="art" aria-hidden viewBox="0 0 500 320">
+    <svg viewBox="0 0 420 340" className="garden" aria-hidden="true">
       <defs>
-        {["#dbff7a", "#fffef0", "#67e5bf"].map((c, i) => (
-          <radialGradient key={c} id={"b" + i} cx=".32" cy=".18" r=".84">
-            <stop stopColor={c} />
-            <stop
-              offset=".62"
-              stopColor={["#b6ed42", "#fff4d7", "#20b497"][i]}
-            />
-            <stop
-              offset=".94"
-              stopColor={["#79a918", "#c6bfa7", "#007769"][i]}
-            />
-            <stop offset="1" stopColor={["#a6d448", "#e0d5b5", "#31a68c"][i]} />
-          </radialGradient>
-        ))}
         <path
-          id="star"
-          d="M0 -16 Q2 -2 14 0 Q2 2 0 16 Q-2 2 -14 0 Q-2 -2 0 -16"
+          id="leaf"
+          d="M0 0C-24 -16 -104 -83 -61 -127 Q-32 -155 0 -121 Q34 -155 61 -127 C104 -83 24 -16 0 0"
         />
+        <path
+          id="spark"
+          d="M0 -18 Q1 -2 16 0 Q2 2 0 18 Q-2 2 -16 0 Q-1 -2 0 -18"
+        />
+        <g id="flower">
+          {Array.from({ length: 9 }, (_, i) => (
+            <ellipse
+              key={i}
+              rx="7"
+              ry="14"
+              cy="-16"
+              fill="#fff9d9"
+              transform={"rotate(" + 40 * i + ")"}
+            />
+          ))}
+          <circle r="10" fill="#ffb844" />
+        </g>
       </defs>
-      <g
-        fill="none"
-        stroke="#c5ff80"
-        opacity=".4"
-        transform="rotate(-25 250 160)"
-      >
-        {[95, 113, 130].map((r) => (
-          <ellipse key={r} cx="255" cy="170" rx={r + 141} ry={r} />
+      <g fill="none" stroke="#8cdeb0" opacity=".25">
+        {[152, 168, 184, 200].map((r) => (
+          <circle key={r} cx="221" cy="170" r={r} />
         ))}
       </g>
-      <g fill="#cbfa6a">
+      <path
+        d="M213 150 Q250 296 140 370"
+        fill="none"
+        stroke="#99d837"
+        strokeWidth="13"
+      />
+      <path d="M204 288Q204 220 118 220Q136 287 204 288" fill="#52bd85" />
+      <g transform="translate(216 150) rotate(28) scale(.92)">
+        {["#ddff84", "#b2ee54", "#93d746", "#c6f859"].map((c, i) => (
+          <g key={c} transform={"rotate(" + i * 90 + ")"}>
+            <use href="#leaf" fill={c} />
+            <path
+              d="M0 0 C24 -16 104 -83 61 -127 Q34 -155 0 -121 Z"
+              fill="#18743b"
+              opacity=".17"
+            />
+          </g>
+        ))}
+      </g>
+      <use
+        href="#flower"
+        transform="translate(330 246) rotate(-10) scale(1.32)"
+      />
+      <use href="#flower" transform="translate(84 76) scale(.8)" />
+      <g fill="#ffd682">
         {[
-          [93, 110],
-          [425, 160],
-          [277, 37],
-          [320, 277],
-          [48, 234],
+          [52, 180],
+          [125, 289],
+          [352, 80],
+          [385, 173],
+          [264, 300],
         ].map(([x, y], i) => (
           <use
+            href="#spark"
             key={x}
-            href="#star"
-            transform={`translate(${x} ${y}) scale(${i % 2 ? 0.6 : 1})`}
+            transform={`translate(${x} ${y}) scale(${i % 2 ? 0.7 : 1})`}
           />
         ))}
-        <circle cx="130" cy="58" r="5" />
-        <circle cx="420" cy="66" r="4" />
-        <circle cx="84" cy="177" r="3" />
       </g>
-      {[
-        [340, 207, 59, 2, 17, "45"],
-        [298, 110, 80, 1, 18, "23"],
-        [180, 185, 96, 0, -16, "07"],
-      ].map(([x, y, r, i, angle, label]) => (
-        <g
-          key={label}
-          transform={`translate(${x} ${y}) rotate(${angle}) scale(${Number(r) / 100})`}
-          style={{ filter: "drop-shadow(3px 12px 9px #00272065)" }}
-        >
-          <circle r="100" fill={"url(#b" + i + ")"} />
-          <circle
-            r="63"
-            fill="#fff"
-            fillOpacity=".17"
-            stroke="#fff"
-            strokeOpacity=".52"
-            strokeWidth="3"
-          />
-          <text
-            y="26"
-            textAnchor="middle"
-            fill="#053e36"
-            fontFamily="Arial"
-            fontWeight="bold"
-            fontSize="78"
-          >
-            {label}
-          </text>
-          <path
-            d="M-59 -62Q-40 -81 -12 -84"
-            fill="none"
-            stroke="white"
-            strokeWidth="8"
-            strokeLinecap="round"
-            opacity=".53"
-          />
-        </g>
-      ))}
     </svg>
   );
 }

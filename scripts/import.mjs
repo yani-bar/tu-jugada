@@ -1,4 +1,4 @@
-import { games } from "../lib/data.ts";
+import { quiniela, games } from "../lib/data.ts";
 import { approvedURL } from "../lib/sources.ts";
 import { readFile, writeFile, rename, mkdir } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
@@ -25,7 +25,7 @@ export function merge(history, items) {
       numbers.some(
         (n) => !Number.isInteger(n) || n < rule.min || n > rule.max,
       ) ||
-      (game < 4 && new Set(numbers).size !== rule.size)
+      (!quiniela(game) && new Set(numbers).size !== rule.size)
     )
       throw Error("Resultado incompleto o inválido");
     const rows = (next[game] ??= []);

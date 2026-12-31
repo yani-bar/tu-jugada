@@ -23,3 +23,19 @@ test("importación idempotente y conflictos", () => {
   ])
     assert.throws(() => merge(data, [{ ...fixture, ...change }]));
 });
+test("CAS permite dos extractos por fecha con validación independiente", () => {
+  const records = [3, 8].map((game) => ({
+    ...fixture,
+    game,
+    url: sources[game],
+    numbers: Array.from({ length: 15 }, (_, i) => i + 1),
+  }));
+  const archive = merge({}, records);
+  for (const row of records) {
+    assert.equal(archive[row.game].length, 1);
+    for (const bad of [0, 26, 2])
+      assert.throws(() =>
+        merge({}, [{ ...row, numbers: [bad, ...row.numbers.slice(1)] }]),
+      );
+  }
+});

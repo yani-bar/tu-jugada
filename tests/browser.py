@@ -23,6 +23,35 @@ with sync_playwright() as p:
             click('Inicio')
             click(s)
         check()
+        balls = t.locator('.daily .balls button')
+        original = balls.all_inner_texts()
+        assert len(original) == 6
+        t.reload(wait_until='networkidle', timeout=30000)
+        assert balls.all_inner_texts() == original
+        t.locator('.heading select').select_option(index=0)
+        assert '5 sorteos' in t.locator('.snapshot').inner_text()
+        t.locator('.ranking').first.click()
+        click('Cerrar ✕')
+        if width < 741:
+            t.locator('.mobilePicker select').select_option(value='3')
+        else:
+            click('Telekino')
+        card = balls.all_inner_texts()
+        assert len(set(card)) == 15
+        click('Simular cartón')
+        click('Simular')
+        status = t.locator('[role=status]').inner_text()
+        assert 'Telekino' in status and 'Rekino' in status and status.count('aciertos') == 2
+        t.locator('select').first.select_option(value='8')
+        assert t.locator('.balls button').all_inner_texts() == card
+        click('Generar cartón')
+        click('Simular')
+        assert 'Rekino' in t.locator('[role=status]').inner_text()
+        click('Inicio')
+        click('Calendario')
+        t.locator('.month button:enabled').first.click()
+        check()
+        click('Inicio')
         click('Diccionario popular')
         t.locator('[type=search]').fill('cachorro')
         t.locator('.tiles button').first.click()

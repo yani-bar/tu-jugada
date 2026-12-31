@@ -12,7 +12,7 @@ create policy personal on public.notebooks for all to authenticated
  using ((select auth.uid())=user_id) with check ((select auth.uid())=user_id);
 
 create table public.draws (
- game smallint not null check (game between 0 and 7),
+ game smallint not null check (game between 0 and 8),
  draw_id bigint not null check (draw_id>0),
  draw_date date not null,
  numbers smallint[] not null,
@@ -20,7 +20,7 @@ create table public.draws (
  verified_at timestamptz not null,
  primary key(game,draw_id),
  unique(game,draw_date),
- check (cardinality(numbers) = case when game<3 then 6 when game=3 then 15 else 20 end)
+ check (cardinality(numbers) = case when game<3 then 6 when game in (3,8) then 15 else 20 end)
 );
 alter table public.draws enable row level security;
 revoke all on public.draws from anon, authenticated;

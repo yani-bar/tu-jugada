@@ -1,9 +1,63 @@
 import { useState } from "react";
-import { games } from "../lib/data";
+import { quiniela, games } from "../lib/data";
 import { coverage, type Model } from "./model";
 import { hits, patterns } from "../lib/engine";
 import { sources } from "../lib/sources";
 import { Balls, Meter } from "./ui";
+function Month({
+  dates,
+  value,
+  select,
+}: {
+  dates: string[];
+  value: string;
+  select: (d: string) => void;
+}) {
+  const [ym, update] = useState(value.slice(0, 7));
+  if (!ym) return null;
+  const [year, month] = ym.split("-").map(Number);
+  const days = new Date(year, month, 0).getDate();
+  const start = (new Date(year, month - 1, 1).getDay() + 6) % 7;
+  const months = [...new Set(dates.map((d) => d.slice(0, 7)))];
+  return (
+    <div>
+      <label>
+        Mes del sorteo
+        <select value={ym} onChange={(e) => update(e.target.value)}>
+          {months.map((d) => (
+            <option key={d} value={d}>
+              {new Date(d + "-01T12:00:00Z").toLocaleDateString("es-AR", {
+                month: "long",
+                year: "numeric",
+                timeZone: "UTC",
+              })}
+            </option>
+          ))}
+        </select>
+      </label>
+      <div className="month">
+        {["Lu", "Ma", "Mi", "Ju", "Vi", "Sá", "Do"].map((d) => (
+          <b key={d}>{d}</b>
+        ))}
+        {Array.from({ length: days }, (_, i) => {
+          const date = ym + "-" + String(i + 1).padStart(2, "0");
+          return (
+            <button
+              key={date}
+              style={i === 0 ? { gridColumnStart: start + 1 } : {}}
+              disabled={!dates.includes(date)}
+              aria-pressed={date === value}
+              aria-label={date}
+              onClick={() => select(date)}
+            >
+              {i + 1}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 export function Calendar(m: Model) {
   const [a, setA] = useState(m.full[0]?.date || ""),
     [b, setB] = useState(m.full[1]?.date || "");
@@ -12,16 +66,18 @@ export function Calendar(m: Model) {
   return (
     <article>
       <h2>Compará dos fechas</h2>
-      <p>{coverage(m.full)} · podés elegir un cumpleaños o aniversario.</p>
+      <p>{coverage(m.full)} · tocá los días resaltados o ingresá una fecha.</p>
       <div className="filters">
         {[a, b].map((date, i) => (
-          <label key={i}>
-            Fecha {i + 1}
-            <input
-              type="date"
-              value={date}
-              onChange={(e) => (i ? setB : setA)(e.target.value)}
-            />
+          <div key={i}>
+            <label>
+              Fecha {i + 1}
+              <input
+                type="date"
+                value={date}
+                onChange={(e) => (i ? setB : setA)(e.target.value)}
+              />
+            </label>
             <select
               aria-label={"Fechas disponibles " + i}
               value={m.full.some((d) => d.date === date) ? date : ""}
@@ -32,7 +88,13 @@ export function Calendar(m: Model) {
                 <option key={d.date}>{d.date}</option>
               ))}
             </select>
-          </label>
+            <Month
+              key={date.slice(0, 7)}
+              dates={m.full.map((d) => d.date)}
+              value={date || m.full[0]?.date || ""}
+              select={i ? setB : setA}
+            />
+          </div>
         ))}
       </div>
       {[a, b].map((day, i) => {
@@ -84,7 +146,7 @@ export function Curiosities(m: Model) {
         Sorteos con al menos un caso sobre el total comparable. Estos patrones
         describen el pasado.
       </p>
-      {labels.slice(0, m.game >= 4 ? 6 : 5).map((label, k) => {
+      {labels.slice(0, quiniela(m.game) ? 6 : 5).map((label, k) => {
         const events = m.rows.flatMap((d, i) => {
           const prev =
             k === 5

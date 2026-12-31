@@ -3,7 +3,7 @@ import { range, summary, mirror, pad } from "../lib/engine";
 import { words, groups, norm, related, discover } from "../lib/words";
 import { Balls, Select, Meter } from "./ui";
 import { coverage, type Model } from "./model";
-import { games } from "../lib/data";
+import { quiniela, games } from "../lib/data";
 export function Dictionary({ show }: Model) {
   const [query, search] = useState(""),
     [category, filter] = useState(0);
@@ -25,9 +25,8 @@ export function Dictionary({ show }: Model) {
   return (
     <article>
       <p>
-        Tabla popular argentina · versión orientativa. Puede variar según la
-        región. Los términos relacionados son ayudas de búsqueda recreativas.
-        Algunas expresiones históricas pueden resultar ofensivas.
+        Los significados varían por región. Algunos términos históricos pueden
+        resultar ofensivos.
       </p>
       <div className="filters">
         <label>
@@ -158,7 +157,9 @@ export function Profile(m: Model) {
       <p>
         {games[g].name} · {m.real ? "Histórico importado" : "Demostración"} ·{" "}
         {coverage(rows)}{" "}
-        {g >= 4 ? " · primeras " + (m.game >= 4 ? m.positions : 20) : ""}
+        {quiniela(g)
+          ? " · primeras " + (quiniela(m.game) ? m.positions : 20)
+          : ""}
       </p>
       {!!rows.length && (
         <>
@@ -283,10 +284,10 @@ export function Radar(m: Model) {
           para consultar la fecha.
         </p>
         <Timeline key={n + "-" + m.period} {...m} n={n} />
-        {m.game >= 4 && (
+        {quiniela(m.game) && (
           <>
             <h3>Comparar jurisdicciones y horarios</h3>
-            {games.slice(4).map((game, i) => (
+            {games.slice(4, 8).map((game, i) => (
               <div key={i}>
                 <p>
                   {game.name} · {coverage(m.limited(i + 4))}
@@ -306,9 +307,13 @@ export function Radar(m: Model) {
 }
 function Timeline({ rows, n }: Model & { n: number }) {
   const [i, set] = useState(0);
+  const line = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (line.current) line.current.scrollLeft = line.current.scrollWidth;
+  }, []);
   return (
     <>
-      <div className="timeline">
+      <div className="timeline" ref={line}>
         {rows
           .map((d, j) => (
             <button

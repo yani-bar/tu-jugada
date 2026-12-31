@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { games, demo, type Draw } from "../lib/data";
+import { quiniela, carton, games, demo, type Draw } from "../lib/data";
 export type Archive = {
   history: Record<number, Draw[]>;
   error?: string;
@@ -53,7 +53,7 @@ export function useModel(archive: Archive) {
   }
   const full = history(game),
     rule = games[game],
-    positions = game >= 4 ? [1, 5, 10, 20][position] : rule.size;
+    positions = quiniela(game) ? [1, 5, 10, 20][position] : rule.size;
   const limited = (g: number) =>
     history(g)
       .slice(0, [5, 10, Infinity][period])
@@ -61,12 +61,12 @@ export function useModel(archive: Archive) {
         ...d,
         numbers: d.numbers.slice(
           0,
-          g >= 4 ? (game >= 4 ? positions : 20) : games[g].size,
+          quiniela(g) ? (quiniela(game) ? positions : 20) : games[g].size,
         ),
       }));
   const rows = limited(game);
   function go(p: number, g = game) {
-    if (g !== game) setTicket([]);
+    if (g !== game && !(carton(g) && carton(game))) setTicket([]);
     change(g);
     setPage(p);
     show(null);
@@ -75,7 +75,8 @@ export function useModel(archive: Archive) {
   function simulate(p: Pick) {
     go(11, p.game);
     setTicket(p.numbers);
-    if (p.positions && p.game >= 4) setPos([1, 5, 10, 20].indexOf(p.positions));
+    if (p.positions && quiniela(p.game))
+      setPos([1, 5, 10, 20].indexOf(p.positions));
   }
   function favorite(n: number) {
     patch({ fav: toggle(book.fav, n) });
