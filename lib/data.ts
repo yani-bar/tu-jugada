@@ -27,6 +27,7 @@ export function sample(game: number, random = Math.random) {
 export type Draw = {
   url?: string;
   updated?: string;
+  firstPrize?: string;
   date: string;
   id: number;
   numbers: number[];

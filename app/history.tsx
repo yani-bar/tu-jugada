@@ -197,11 +197,11 @@ export function Sources(m: Model) {
       <a href="/carga">Administración · Preparar extractos →</a>
       <p>
         Supabase · {m.archive.connection} ·{" "}
-        {m.real
+        {Object.keys(m.archive.history).length
           ? m.archive.local
             ? "Archivo local"
             : "Sorteos de la base"
-          : "Resultados de demostración"}
+          : "Sin sorteos en la base"}
       </p>
       <p>
         Las consultas automáticas están desactivadas por defecto. La
@@ -211,17 +211,20 @@ export function Sources(m: Model) {
       <p>Última carga correcta · {m.archive.checked || "pendiente"}</p>
       <p>{m.archive.error}</p>
       {games.map((g, i) => {
-        const rows = m.archive.history[i] || [];
+        const manual = i === 0 && !m.archive.history[0]?.length;
+        const rows = manual ? m.history(i) : m.archive.history[i] || [];
         return (
           <section key={i}>
             <h3>{g.name}</h3>
             <p>
-              {rows.length
-                ? "Verificación declarada al importar"
-                : "Pendiente de verificación"}{" "}
+              {manual
+                ? "Extracto manual · Sin actualización automática"
+                : rows.length
+                  ? "Verificación declarada al importar"
+                  : "Pendiente de verificación"}{" "}
               · {coverage(rows)}
             </p>
-            {rows.length > 0 && (
+            {!manual && rows.length > 0 && (
               <p>
                 Última actualización ·{" "}
                 {rows

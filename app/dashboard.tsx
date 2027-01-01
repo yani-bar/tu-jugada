@@ -137,6 +137,27 @@ export function Dashboard({
           </div>
         </div>
       </section>
+      <div className="row heading">
+        <h2>Último resultado {m.real ? "importado" : "de ejemplo"}</h2>
+        <button className="link" onClick={() => go(1)}>
+          Ver historial <ArrowRight size={18} />
+        </button>
+      </div>
+      {full.length ? (
+        latest
+      ) : (
+        <p>Sin resultados disponibles para este juego.</p>
+      )}
+      <div className="row">
+        {!full[0]?.url && sources[game] && (
+          <a href={sources[game]} target="_blank" rel="noreferrer">
+            Consultar resultados oficiales ↗
+          </a>
+        )}
+        <button className="link" onClick={() => go(8)}>
+          Calendario <CalendarDays size={18} />
+        </button>
+      </div>
       {game === 0 && (
         <div className="pot row">
           {prize && prize.date >= day ? (
@@ -158,12 +179,7 @@ export function Dashboard({
               </a>
             </>
           ) : (
-            <>
-              <span>Próximo pozo · Sin monto confirmado</span>
-              <a href={sources[0]} target="_blank" rel="noreferrer">
-                Consultar en Lotería ↗
-              </a>
-            </>
+            <span>Próximo pozo · Sin monto confirmado</span>
           )}
         </div>
       )}
@@ -258,27 +274,6 @@ export function Dashboard({
           </div>
         </>
       )}
-      <div className="row heading">
-        <h2>Último resultado {m.real ? "importado" : "de ejemplo"}</h2>
-        <button className="link" onClick={() => go(1)}>
-          Ver historial <ArrowRight size={18} />
-        </button>
-      </div>
-      {full.length ? (
-        latest
-      ) : (
-        <p>Sin resultados disponibles para este juego.</p>
-      )}
-      <div className="row">
-        {sources[game] && (
-          <a href={sources[game]} target="_blank" rel="noreferrer">
-            Consultar resultados oficiales ↗
-          </a>
-        )}
-        <button className="link" onClick={() => go(8)}>
-          Calendario <CalendarDays size={18} />
-        </button>
-      </div>
       {!!rows.length && (
         <button className="fact" onClick={() => go(9)}>
           <Lightbulb />

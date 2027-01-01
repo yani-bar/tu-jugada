@@ -28,6 +28,16 @@ with sync_playwright() as p:
         assert len(original) == 6
         t.reload(wait_until='networkidle', timeout=30000)
         assert balls.all_inner_texts() == original
+        result = t.locator('article').filter(has_text='3439').first
+        assert result.locator('.balls button').all_inner_texts() == ['09','11','20','26','33','38']
+        assert '4.830.177.844,80' in result.inner_text()
+        click('Ver resultados')
+        assert 'Vacante' in result.inner_text()
+        click('Inicio')
+        if width < 741:
+            t.locator('.mobilePicker select').select_option(value='1')
+        else:
+            click('Loto Plus')
         t.locator('.heading select').select_option(index=0)
         assert '5 sorteos' in t.locator('.snapshot').inner_text()
         t.locator('.ranking').first.click()
@@ -64,7 +74,7 @@ with sync_playwright() as p:
         t.locator('input').first.fill('Mi recuerdo')
         click('Guardar lista')
         click('Resultados')
-        t.locator('select').first.select_option('0')
+        t.locator('select').first.select_option('1')
         click('← Anterior')
         click('Siguiente →')
         click('Ver estadísticas')

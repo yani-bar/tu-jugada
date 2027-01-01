@@ -116,6 +116,11 @@ export default function Home({
           </small>
         </div>
         <Balls numbers={draw.numbers} />
+        {draw.firstPrize && (
+          <p>
+            Primer premio · <strong>{draw.firstPrize}</strong>
+          </p>
+        )}
         {draw.url && (
           <a target="_blank" rel="noreferrer" href={draw.url}>
             Extracto oficial ↗

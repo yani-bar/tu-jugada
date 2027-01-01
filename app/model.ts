@@ -21,6 +21,14 @@ const empty = {
   log: [] as string[],
   alerts: false,
 };
+// Extracto aportado manualmente. Se usa solo sin historial de Quini 6.
+const quiniExtract: Draw = {
+  id: 3439,
+  date: "2026-12-30",
+  numbers: [9, 11, 20, 26, 33, 38],
+  url: "https://jasper2.loteriasantafe.gov.ar/visualizaExtracto.php?param_ID_sor=4003439",
+  firstPrize: "$ 4.830.177.844,80 · Vacante",
+};
 export function useModel(archive: Archive) {
   const [book, write] = useState(empty),
     [ready, start] = useState(false),
@@ -51,9 +59,11 @@ export function useModel(archive: Archive) {
         warn(true);
       }
   }, [ready, book]);
-  const real = Object.keys(archive.history).length > 0;
+  const imported = Object.keys(archive.history).length > 0;
+  const real = game === 0 || imported;
   function history(g: number) {
-    return real ? archive.history[g] || [] : demo.history(g);
+    if (g === 0 && !archive.history[0]?.length) return [quiniExtract];
+    return imported ? archive.history[g] || [] : demo.history(g);
   }
   const full = history(game),
     rule = games[game],

@@ -42,7 +42,7 @@ Los sorteos se ordenan del más reciente al más antiguo. Cada número cuenta co
 
 ## Datos e importación
 
-**Ninguna fuente oficial está conectada.** El proxy del entorno restringió las consultas, incluida CAS, con HTTP 403. No se verificaron permisos de reutilización ni formatos de origen. El panel Fuentes incluye los enlaces y el estado. Sin históricos se generan 30 sorteos ficticios por modalidad, con fechas y reglas ilustrativas. Al importar un histórico, las modalidades sin datos quedan vacías y se desactiva la demostración globalmente.
+**Quini 6 Tradicional** muestra el extracto manual 3439 del 30/12/2026 con el primer premio y su estado cuando no hay historial de esa modalidad. Al recibir datos de Quini 6 desde Supabase o el archivo local, se reemplaza el extracto manual. No hay actualización automática activa. El resto de las modalidades usa ejemplos identificados hasta que se importa un historial. Desde entonces las modalidades sin datos quedan vacías.
 
 | ID | Modalidad | Página pendiente de verificación |
 |---|---|---|
