@@ -477,3 +477,17 @@ input {
     font-size: min(1.25rem, 6vw);
   }
 }
+.pot {
+  padding: 0.85rem 1.3rem;
+  background: var(--soft);
+  border-radius: 18px;
+  margin-top: 1rem;
+}
+.pot h2 {
+  margin-top: 0.25rem;
+  overflow-wrap: anywhere;
+  display: block;
+}
+.pot > div {
+  min-width: 0;
+}

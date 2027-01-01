@@ -78,6 +78,7 @@ export function Dashboard({
     };
   }, []);
   const { game, rule, go, rows, full, book } = m;
+  const prize = m.archive.prize;
   const nums = daily(day, game);
   const stored = book.saved.some(
     (p) => p.game === game && String(p.numbers) === String(nums),
@@ -136,6 +137,36 @@ export function Dashboard({
           </div>
         </div>
       </section>
+      {game === 0 && (
+        <div className="pot row">
+          {prize && prize.date >= day ? (
+            <>
+              <div>
+                Pozo estimado ·{" "}
+                {prize.scope === "total" ? "Quini 6 completo" : "Tradicional"} ·{" "}
+                {prize.date.split("-").reverse().join("/")}
+                <h2>
+                  {new Intl.NumberFormat("es-AR", {
+                    style: "currency",
+                    currency: "ARS",
+                    maximumFractionDigits: 0,
+                  }).format(prize.amount)}
+                </h2>
+              </div>
+              <a href={prize.url} target="_blank" rel="noreferrer">
+                Ver anuncio oficial ↗
+              </a>
+            </>
+          ) : (
+            <>
+              <span>Próximo pozo · Sin monto confirmado</span>
+              <a href={sources[0]} target="_blank" rel="noreferrer">
+                Consultar en Lotería ↗
+              </a>
+            </>
+          )}
+        </div>
+      )}
       <div className="shortcuts">
         {[Shuffle, Ticket, BookOpen].map((Icon, i) => (
           <button key={i} onClick={() => go([3, 11, 6][i], i === 2 ? 4 : game)}>

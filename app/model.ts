@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { quiniela, carton, games, demo, type Draw } from "../lib/data";
 export type Archive = {
+  prize?: import("../lib/prize").Prize;
   connection?: "Sin configurar" | "Conectada" | "Consulta fallida";
   meanings?: string[];
   local?: boolean;

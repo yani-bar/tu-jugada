@@ -1,5 +1,6 @@
+import { validPrize } from "../prize";
 import { serverClient } from "./server";
-import { games, quiniela } from "../data";
+import { games, quiniela, argentinaDay } from "../data";
 import { approvedURL } from "../sources";
 import type { Archive } from "../../app/model";
 
@@ -78,7 +79,21 @@ export async function readDatabase(): Promise<Archive> {
       }
       offset += data.length;
     } while (offset < total);
+    let prize;
+    if (history[0]?.length) {
+      const day = argentinaDay();
+      const { data } = await db
+        .from("jackpots")
+        .select("date:draw_date,amount:amount_ars,scope,url:extract_url")
+        .eq("game", 0)
+        .gte("draw_date", day)
+        .order("draw_date")
+        .order("checked_at", { ascending: false })
+        .limit(5);
+      prize = data?.find((p) => validPrize(p, day, history[0][0].date));
+    }
     return {
+      prize,
       history,
       checked,
       connection: "Conectada",

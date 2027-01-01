@@ -19,6 +19,35 @@ test("migración, permisos públicos y aislamiento entre cuentas", async (t) => 
   await pg.exec(
     await readFile("supabase/migrations/202612010001_tu_jugada.sql", "utf8"),
   );
+  await pg.exec(
+    await readFile("supabase/migrations/202612010002_pozos.sql", "utf8"),
+  );
+  const url =
+    "https://apps.loteriasantafe.gov.ar/Extractos/paginas/mostrarQuini6.xhtml";
+  const payload = JSON.stringify([
+    { id: 22, date: "2020-01-01", numbers: [1, 2, 3, 4, 5, 6], url },
+  ]);
+  const prize = JSON.stringify({
+    amount: 1234000,
+    scope: "total",
+    date: "2099-01-01",
+    url,
+  });
+  const rpc =
+    "select public.import_quini('" + payload + "','" + prize + "') as n";
+  await pg.exec("set role anon");
+  await assert.rejects(query(rpc), /permission denied/);
+  await pg.exec("reset role; set role service_role");
+  await assert.rejects(query(rpc), /no rows/);
+  await pg.exec("update official_sources set reuse_authorized=true where id=0");
+  assert.equal((await query(rpc))[0].n, 1);
+  assert.equal((await query(rpc))[0].n, 0);
+  await assert.rejects(query(rpc.replace("1,2,3", "0,2,3")), /Conflicto/);
+  assert.equal(
+    (await query("select amount_ars from jackpots"))[0].amount_ars,
+    1234000,
+  );
+  await pg.exec("delete from draws where draw_id=22; reset role");
   const insert =
     "insert into draws(game,draw_id,draw_date,numbers,extract_url,verified_at) values (0,1,'2025-01-01','{0,2,3,4,5,6}','https://example.org',now())";
   await pg.exec("set role service_role");

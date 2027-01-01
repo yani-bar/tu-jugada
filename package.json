@@ -26,6 +26,7 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",
+    "linkedom": "^0.18.15",
     "prettier": "^3.10.3"
   },
   "type": "module"
