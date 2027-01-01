@@ -194,6 +194,7 @@ export function Sources(m: Model) {
   return (
     <article>
       <h2>Estado de las fuentes</h2>
+      <a href="/carga">Administración · Preparar extractos →</a>
       <p>
         Supabase · {m.archive.connection} ·{" "}
         {m.real

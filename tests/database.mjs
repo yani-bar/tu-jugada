@@ -62,3 +62,46 @@ test("migración, permisos públicos y aislamiento entre cuentas", async (t) => 
   await pg.exec(`set request.jwt.claim.sub='${a}'`);
   assert.equal((await query("select revision from notebooks"))[0].revision, 1);
 });
+
+import { sqlBatch } from "../lib/import.ts";
+import { sources } from "../lib/sources.ts";
+test("carga SQL atómica, sin duplicados ni reemplazos", async (t) => {
+  const pg = await PGlite.create();
+  t.after(() => pg.close());
+  await pg.exec(`create role anon; create role authenticated; create role service_role bypassrls;
+ create schema auth; create table auth.users(id uuid primary key);
+ create function auth.uid() returns uuid language sql stable as $$select null::uuid$$;`);
+  await pg.exec(
+    await readFile("supabase/migrations/202612010001_tu_jugada.sql", "utf8"),
+  );
+  const row = {
+    game: 0,
+    id: 10,
+    date: "2020-01-01",
+    numbers: [1, 2, 3, 4, 5, 6],
+    verified: true,
+    url: sources[0] + "?q=';",
+  };
+  const { sql } = sqlBatch([row, row]);
+  await pg.exec(sql);
+  await pg.exec(sql);
+  assert.deepEqual(
+    (await pg.query("select affected from import_runs order by id")).rows.map(
+      (r) => r.affected,
+    ),
+    [1, 0],
+  );
+  await assert.rejects(
+    pg.exec(
+      sqlBatch([
+        { ...row, id: 11, date: "2020-01-02" },
+        { ...row, id: 12 },
+      ]).sql,
+    ),
+    /Conflicto/,
+  );
+  await pg.exec("rollback");
+  assert.deepEqual((await pg.query("select extract_url from draws")).rows, [
+    { extract_url: row.url },
+  ]);
+});
