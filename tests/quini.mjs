@@ -16,3 +16,21 @@ test("no publicar extractos ambiguos, incompletos o con pozo vencido", () => {
   assert.throws(() => validate(extract(html.replace("2099", "2019"))));
   assert.throws(() => extract(html.replace("Tradicional", "Revancha")));
 });
+
+test("Santa Fe cruza el PDF y la fecha y separa el premio histórico del futuro", () => {
+  const sample = `<html><body>
+ <select id="form:mesSeleccionado_input"><option selected>Marzo 2020</option></select>
+ <select id="form:sorteoSeleccionado_input"><option>Domingo 1 - 1234</option><option>Otro</option></select>
+ <a href="https://jasper2.loteriasantafe.gov.ar/visualizaExtracto.php?param_ID_sor=4001234"></a>
+ <h3>Tradicional Primer Sorteo</h3><div id="form:quini6DialogForm1">
+ ${["00", "01", "03", "20", "31", "44"].map((n) => `<div class="cuadrado"><b>${n}</b></div>`).join("")}
+ <table><thead><tr><th>Premio</th><th>POZO $</th><th>Ganadores</th></tr></thead>
+ <tbody><tr><td>1° Premio</td><td>1.000,50</td><td>VACANTE*</td></tr></tbody></table></div>
+ <div class="cuadrado"><b>45</b></div></body></html>`;
+  const result = extract(sample);
+  assert.equal(result.firstPrize.amount, "1.000,50");
+  assert.equal(result.prize, null);
+  assert.deepEqual(validate(result).batch[0].numbers, [0, 1, 3, 20, 31, 44]);
+  for (const bad of ["4001234", "Domingo", "Primer Sorteo"])
+    assert.throws(() => extract(sample.replace(bad, "otro")));
+});

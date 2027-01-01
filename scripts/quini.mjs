@@ -8,11 +8,86 @@ import { sqlBatch } from "../lib/import.ts";
 function iso(date) {
   return date.split("/").reverse().join("-");
 }
+function santaFe(doc) {
+  function selected(id) {
+    const options = [
+      ...doc.querySelectorAll(`[id="form:${id}Seleccionado_input"] option`),
+    ];
+    const marked = options.filter((o) => o.hasAttribute("selected"));
+    if (marked.length > 1) throw Error("Formato ambiguo");
+    return (marked[0] ?? options[0])?.textContent.trim() ?? "";
+  }
+  const months =
+    "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split(
+      " ",
+    );
+  const [, name, year] =
+    selected("mes")
+      .toLowerCase()
+      .match(/^(\w+) (\d{4})$/) ?? [];
+  const month = months.indexOf(name) + 1;
+  const [, weekday, day, serial] =
+    selected("sorteo").match(/^(\p{L}+) (\d{1,2}) - (\d{3,6})$/u) ?? [];
+  const date = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+  const links = doc.querySelectorAll('a[href*="param_ID_sor="]');
+  const panels = doc.querySelectorAll('[id="form:quini6DialogForm1"]');
+  const panel = panels[0];
+  const balls = [...(panel?.querySelectorAll(".cuadrado b") ?? [])].map((b) =>
+    b.textContent.trim(),
+  );
+  if (
+    !year ||
+    !month ||
+    !serial ||
+    links.length !== 1 ||
+    links[0].getAttribute("href") !==
+      "https://jasper2.loteriasantafe.gov.ar/visualizaExtracto.php?param_ID_sor=400" +
+        serial ||
+    new Date(date).toLocaleDateString("es-AR", {
+      weekday: "long",
+      timeZone: "UTC",
+    }) !== weekday.toLowerCase() ||
+    panels.length !== 1 ||
+    panel.previousElementSibling?.textContent.trim() !==
+      "Tradicional Primer Sorteo" ||
+    balls.length !== 6 ||
+    balls.some((n) => !/^\d{2}$/.test(n))
+  )
+    throw Error("Formato de extracto de Santa Fe inválido");
+  const cells = (selector) =>
+    [...panel.querySelectorAll(selector)].map((c) => c.textContent.trim());
+  const headers = cells("thead th");
+  const [label, amount, winners] = cells("tbody tr:first-child td");
+  const firstPrize =
+    headers[1] === "POZO $" &&
+    headers[2] === "Ganadores" &&
+    label === "1° Premio" &&
+    /^\d{1,3}(\.\d{3})*,\d{2}$/.test(amount) &&
+    /^(VACANTE\*?|[\d.]+)$/.test(winners)
+      ? { amount, winners }
+      : null;
+  return {
+    batch: [
+      {
+        game: 0,
+        verified: true,
+        url: sources[0],
+        date,
+        id: Number(serial),
+        numbers: balls.map(Number),
+      },
+    ],
+    prize: null,
+    firstPrize,
+  };
+}
 export function extract(html) {
   const { document } = parseHTML(html);
   document
     .querySelectorAll("script,style,noscript,template,[hidden]")
     .forEach((el) => el.remove());
+  if (document.getElementById("form:sorteoSeleccionado_input"))
+    return santaFe(document);
   const text = (document.body || document).textContent
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
@@ -108,7 +183,14 @@ async function read() {
 async function main() {
   if (process.env.QUINI_AUTHORIZED !== "true")
     throw Error("Falta autorización de la fuente");
-  const payload = validate(await read());
+  const data = await read();
+  const payload = validate(data);
+  if (!process.env.QUINI_FEED && data.firstPrize)
+    console.log(
+      "Primer premio del sorteo",
+      payload.batch[0].id,
+      data.firstPrize,
+    );
   const latest = payload.batch[0];
   console.log(
     "Sorteos:",
@@ -117,7 +199,7 @@ async function main() {
     latest.id,
     latest.date,
     latest.numbers,
-    "Pozo:",
+    "Pozo estimado próximo sorteo:",
     payload.prize?.amount ?? "sin dato",
   );
   if (process.env.PUBLISH !== "true") return;
